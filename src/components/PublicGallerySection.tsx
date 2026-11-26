@@ -4,8 +4,8 @@ import { Camera, X, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { casamentoJaFoi } from "@/lib/fase-do-site";
+import { getPublishedPhotoUrls } from "@/lib/gallery.functions";
 
-const BUCKET = "wedding-photos";
 
 type Album = {
   id: string;
@@ -66,14 +66,7 @@ export function PublicGallerySection() {
 
       // Gerar signed URLs em lote (bucket é privado neste workspace)
       if (list.length > 0) {
-        const paths = list.map((p) => p.storage_path);
-        const { data: signed } = await supabase.storage
-          .from(BUCKET)
-          .createSignedUrls(paths, 3600);
-        const map: Record<string, string> = {};
-        signed?.forEach((s, i) => {
-          if (s.signedUrl) map[list[i].id] = s.signedUrl;
-        });
+        const map = await getPublishedPhotoUrls();
         if (active) setUrls(map);
       }
       setLoading(false);
